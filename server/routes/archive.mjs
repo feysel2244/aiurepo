@@ -10,9 +10,9 @@ import { managementRoutes } from './management.mjs'
 import { storeFiles } from '../services/files.mjs'
 import { geminiAI } from '../services/ai.mjs'
 
-export function registerArchiveRoutes(app, pool, config, clientDir) {
+export function registerArchiveRoutes(app, pool, config) {
   const router = express.Router()
-  const store = storeFiles(config, clientDir)
+  const store = storeFiles(config)
   const ai = geminiAI(config)
   router.use((req, _res, next) => {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {

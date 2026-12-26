@@ -54,7 +54,7 @@ test('keyword search keeps faculty and course scopes on published results and co
     scopedQueries.push({ sql, params })
     return sql.includes('COUNT(*) total') ? [[{ total:1 }]] : [[{ id:'7', title:'Library discovery', summary:'A sample project' }]]
   } }
-  const archive = { domain:'archive.test', origin:'http://localhost:3000', secret, secure:false, uploadDir:'server/uploads' }
+  const archive = { domain:'archive.test', origin:'http://localhost:3000', secret, secure:false }
   const clientDir = fileURLToPath(new URL('../dist/', import.meta.url))
   const server = createApp({ pool, clientDir, archive }).listen(0, '127.0.0.1')
   await once(server,'listening')
@@ -91,7 +91,7 @@ test('rejects outside registration and checks session, origin, project, file, an
     if (sql.includes('FROM files f')) return [[{ id:'7',owner_id:'3',status:'published',visible:0 }]]
     throw new Error('Unexpected query')
   } }
-  const archive = { domain:'archive.test', origin, secret, secure:false, uploadDir:'server/uploads' }
+  const archive = { domain:'archive.test', origin, secret, secure:false }
   const clientDir = fileURLToPath(new URL('../dist/', import.meta.url))
   const server = createApp({ pool, clientDir, archive }).listen(0, '127.0.0.1')
   await once(server,'listening')
@@ -148,7 +148,7 @@ test('registration stores an active faculty without requiring a course or person
     release() {},
   }
   const pool = { execute: db.execute, getConnection: async () => db }
-  const archive = { domain:'archive.test',origin,secret,secure:false,uploadDir:'server/uploads',smtp:'127.0.0.1',smtpPort:1025,smtpFrom:'archive@archive.test' }
+  const archive = { domain:'archive.test',origin,secret,secure:false,smtp:'127.0.0.1',smtpPort:1025,smtpFrom:'archive@archive.test' }
   const clientDir = fileURLToPath(new URL('../dist/', import.meta.url))
   const server = createApp({ pool, clientDir, archive }).listen(0,'127.0.0.1')
   await once(server,'listening')
@@ -182,7 +182,7 @@ test('registration stores an active faculty without requiring a course or person
 })
 
 test('blocks unsupported and mismatched file types before any scan or write', async () => {
-  const store = storeFiles({ uploadDir:'server/uploads' }, fileURLToPath(new URL('../dist/', import.meta.url)))
+  const store = storeFiles({ cloudinaryCloudName:'test', cloudinaryApiKey:'test', cloudinaryApiSecret:'test' })
   await assert.rejects(store.save({ originalname:'test.exe',buffer:Buffer.from('%PDF-') }), /Only valid/)
   await assert.rejects(store.save({ originalname:'test.pdf',buffer:Buffer.from('not a PDF') }), /Only valid/)
 })

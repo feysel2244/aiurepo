@@ -45,7 +45,7 @@ react(),
       proxy: {
         '/api': { target: process.env.ARCHIVE_API_ORIGIN || 'http://127.0.0.1:3000', changeOrigin: false },
       },
-      fs: { deny: ['.env', '.env.*', '*.{crt,pem,key}', '**/.git/**', '**/server/uploads/**'] },
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem,key}', '**/.git/**'] },
       // Tool files are separate from application source and must not trigger preview updates.
       watch: {
         ignored: ['**/.figma/**'],

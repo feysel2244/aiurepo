@@ -40,7 +40,7 @@ export function createApp({ pool, clientDir, archive }) {
       res.status(503).json({ status: 'unavailable', database: 'unreachable' })
     }
   })
-  if (archive) registerArchiveRoutes(app, pool, archive, clientDir)
+  if (archive) registerArchiveRoutes(app, pool, archive)
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }))
   app.use(express.static(clientDir, { index: false, dotfiles: 'ignore' }))
   app.get(['/', '/archive-guide', '/about', '/contact', '/terms', '/privacy', '/signin', '/register', '/verify', '/forgot', '/reset', '/search', '/projects/:id', '/upload', '/edit/:id', '/submissions', '/bookmarks', '/reviews', '/authors/:id', '/ideas', '/resources', '/statistics', '/admin', '/help', '/preview', '/collections', '/preview/collections'], (_req, res, next) => {
