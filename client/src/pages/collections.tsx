@@ -19,7 +19,7 @@ const searchable = (value: string) => value.toLowerCase().normalize('NFKD').repl
 export default function CollectionsPage() {
   const session = useSession()
   const location = useLocation()
-  const isPreview = session.mode === 'preview' || location.pathname === '/preview/collections'
+  const isPreview = location.pathname === '/preview/collections'
   const catalog = useData<Directory>(!isPreview && session.user ? '/catalog' : null)
   const directory = isPreview ? previewDirectory : catalog.data
   const [params, setParams] = useSearchParams()

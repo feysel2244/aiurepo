@@ -6,7 +6,7 @@ import { Message } from './components/ui'
 export type User = { id: string; name: string; email: string; role: 'student' | 'reviewer' | 'professor' | 'admin'; faculty_id?: string | null; faculty_name?: string | null; course_id?: string | null; course_name?: string | null }
 export type CourseChoice = { id: string; code?: string | null; name: string; faculty_id: string; faculty_name: string }
 export type Data = Record<string, any>
-type Session = { user: User | null; mode: 'loading' | 'preview' | 'archive' | 'offline' }
+type Session = { user: User | null; mode: 'loading' | 'archive' | 'offline' }
 const starting: Session = { user: null, mode: 'loading' }
 const SessionContext = createContext({ ...starting, reload: async () => {} })
 
@@ -23,7 +23,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState(starting)
   const reload = useCallback(async () => {
     try { setSession(await api<Session>('/auth/session')) }
-    catch { setSession({ user: null, mode: import.meta.env.VITE_ARCHIVE_STANDALONE ? 'offline' : 'preview' }) }
+    catch { setSession({ user: null, mode: 'offline' }) }
   }, [])
   useEffect(() => { void reload() }, [reload])
   return <SessionContext.Provider value={{ ...session, reload }}>{children}</SessionContext.Provider>
@@ -34,7 +34,7 @@ export function Member({ children, roles }: { children: ReactNode; roles?: User[
   const session = useSession()
   const location = useLocation()
   if (session.mode === 'loading') return <p role="status" className="mx-auto max-w-5xl p-6">Checking your account…</p>
-  if (session.mode !== 'archive') return <div className="mx-auto max-w-5xl p-6"><Message title="Standalone server required">Sign in and shared records are available in the standalone build. Follow the repository setup instructions.</Message></div>
+  if (session.mode !== 'archive') return <div className="mx-auto max-w-5xl p-6"><Message title="Archive unavailable">The archive service is currently unavailable. Please try again later.</Message></div>
   if (!session.user) return <Navigate to="/signin" state={{ from: location.pathname + location.search }} replace />
   if (roles && !roles.includes(session.user.role)) return <div className="mx-auto max-w-5xl p-6"><Message tone="error" title="Access restricted">Your university account does not have permission to view this page.</Message></div>
   return children

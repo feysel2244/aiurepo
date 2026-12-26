@@ -59,7 +59,7 @@ function Layout() {
   const { pathname } = useLocation()
   const [accountError, setAccountError] = useState('')
   const member = session.user
-  const previewMode = session.mode === 'preview' || session.mode === 'loading'
+  const previewMode = session.mode === 'loading'
   const navigation = member ? [
     ['Collections','/collections'], ['Search','/search'], ['My submissions','/submissions'], ['Ideas','/ideas'], ['Resources','/resources'],
     ...(member.role !== 'student' ? [['Reviews','/reviews']] : []),
@@ -93,7 +93,7 @@ function Layout() {
       </div>
     </header>
     <main id="main-content" tabIndex={-1}><Outlet /></main>
-    <ArchiveFooter preview={session.mode === 'preview' || pathname === '/preview' || pathname.startsWith('/preview/')} signedIn={Boolean(member)} />
+    <ArchiveFooter preview={pathname === '/preview' || pathname.startsWith('/preview/')} signedIn={Boolean(member)} />
   </>
 }
 
@@ -129,7 +129,7 @@ function NotFound() {
 
 function Home() {
   const session = useSession()
-  if (session.mode === 'preview' || session.mode === 'loading') return <Preview />
+  if (session.mode === 'loading') return <p role="status" className={`${shell} py-8`}>Connecting to the archive…</p>
   return <ArchiveHome signedIn={Boolean(session.user)} offline={session.mode === 'offline'} />
 }
 

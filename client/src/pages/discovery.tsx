@@ -82,7 +82,6 @@ export function AuthPage({ mode }: { mode: keyof typeof authTitles }) {
   }
   return <Page title={authTitles[mode]} info={mode === 'register' ? 'Use any valid email address. New accounts are registered as students.' : 'Sign in with your registered email address.'}>
     <Card className="mx-auto max-w-lg p-5 sm:p-6">
-      {session.mode === 'preview' && <Message title="Preview mode">For working accounts, run Express and MySQL using the repository setup instructions.</Message>}
       <form key={mode} className="mt-4 grid gap-4" onSubmit={submit}>
         {mode === 'register' && <Field name="name" label="Full name" error={action.fields?.name} required />}
         {expectsEmail && <Field name="email" label="Email address" type="email" error={action.fields?.email} required />}
@@ -93,7 +92,7 @@ export function AuthPage({ mode }: { mode: keyof typeof authTitles }) {
           {registrationFaculties.data?.length === 0 && <Message title="No faculties are available yet">Ask the archive administrator to add your faculty before you register.</Message>}
         </div>}
         {expectsPassword && <Field name="password" label={mode === 'reset' ? 'New password (6 or more characters)' : 'Password (6 or more characters)'} type="password" error={action.fields?.password} required minLength={6} />}
-        {mode === 'reset' && !token ? <Link className={outlineLink} to="/forgot">Request a reset link</Link> : <Button type="submit" disabled={action.busy || session.mode === 'preview' || (mode === 'register' && !facultyOptions.length)}>{mode === 'verify' && !token ? 'Resend verification email' : authTitles[mode]}</Button>}
+        {mode === 'reset' && !token ? <Link className={outlineLink} to="/forgot">Request a reset link</Link> : <Button type="submit" disabled={action.busy || (mode === 'register' && (!facultyOptions.length || session.mode !== 'archive'))}>{mode === 'verify' && !token ? 'Resend verification email' : authTitles[mode]}</Button>}
       </form>
       <Feedback action={action} />
       <div className="mt-3 flex flex-wrap gap-x-4">
