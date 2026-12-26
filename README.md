@@ -38,6 +38,7 @@ The app accepts PDFs, PPTX files, and ZIPs as authenticated raw assets and strea
 ## Deployment and backups
 
 - Place Express behind HTTPS, with `NODE_ENV=production`, `CLIENT_URL` set to the HTTPS origin, and `TRUST_PROXY=1` only for one trusted proxy with Express bound to loopback. `deployment/Caddyfile.example` provides a reverse-proxy example. Run MySQL on a private network and restrict the runtime account’s host for the deployment topology.
+- For the Netlify frontend with the Railway API, deploy this repository as a Railway service (the included `Dockerfile` and `railway.json` build and health-check Express). Add a Railway MySQL service, load `server/sql/schema.sql`, `server/sql/security.sql`, and `server/sql/runtime-grants.sql`, then set `DATABASE_URL` to the generated `archive_app` account. Set `JWT_SECRET`, `CLIENT_URL=https://aiurepo.netlify.app`, and the Cloudinary credentials on the Railway API service. After Railway gives the API a public HTTPS domain, add that origin as the Netlify build variable `ARCHIVE_API_ORIGIN` and redeploy. The Netlify build writes the `/api/*` proxy rule ahead of the SPA fallback. Import existing XAMPP data separately if you need to retain current accounts and records.
 - Configure authenticated SMTP. Uploads are checked for supported file type and basic structure. PDF text is checked for common plaintext secrets when Poppler is installed; raw supported bytes are checked either way. PPTX/ZIP contents are not unpacked for secret inspection. Reviewers must examine uploaded files.
 
 ## Test checklist

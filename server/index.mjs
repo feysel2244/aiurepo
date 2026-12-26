@@ -9,8 +9,8 @@ dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)) })
 
 const configSchema = z.object({
   DATABASE_URL: z.string().min(1),
-  SERVER_HOST: z.string().default('127.0.0.1'),
-  SERVER_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  SERVER_HOST: z.string().default(process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1'),
+  SERVER_PORT: z.coerce.number().int().min(1).max(65535).default(Number(process.env.PORT) || 3000),
   JWT_SECRET: z.string().min(32),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),

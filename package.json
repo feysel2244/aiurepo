@@ -9,7 +9,7 @@
     "dev:server": "node --watch server/index.mjs",
     "start": "node server/index.mjs",
     "verify": "tsc --noEmit && vite build && node --test server/app.test.mjs",
-    "build": "vite build",
+    "build": "vite build && node scripts/write-netlify-redirects.mjs",
     "preview": "vite preview",
     "format": "oxfmt"
   },
