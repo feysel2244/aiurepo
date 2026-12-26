@@ -1,0 +1,11 @@
+{
+  "title": "repoaiu",
+  "description": "repoaiu is the AIU project and assignment archive, an academic collection for learning from earlier student work.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

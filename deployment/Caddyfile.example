@@ -1,0 +1,5 @@
+# Replace the host and set CLIENT_URL to its HTTPS origin.
+archive.example.edu {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}
