@@ -34,7 +34,10 @@ export function authRoutes(router, pool, config) {
   const mail = async (recipient, subject, body) => {
     if (!transport) return false
     try { await transport.sendMail({ from: config.smtpFrom, to: recipient, subject, text: body }); return true }
-    catch { console.error('AIU mail delivery failed. Check the SMTP configuration.'); return false }
+    catch (error) {
+      console.error('AIU mail delivery failed.', { code: error.code, responseCode: error.responseCode })
+      return false
+    }
   }
   const issue = async (user, purpose) => {
     const token = opaque()
