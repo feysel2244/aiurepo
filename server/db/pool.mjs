@@ -13,6 +13,7 @@ export function createArchivePool(databaseUrl) {
     user,
     password: decodeURIComponent(url.password),
     database: 'aiu_archive',
+    ...(url.hostname.endsWith('.railway.internal') ? { ssl: { rejectUnauthorized: false } } : {}),
     timezone: 'Z',
     supportBigNumbers: true,
     bigNumberStrings: true,
