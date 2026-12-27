@@ -33,6 +33,24 @@ export function authRoutes(router, pool, config) {
   }) : null
   const mail = async (recipient, subject, body) => {
     if (!transport) return false
+    if (config.smtp === 'smtp.resend.com') {
+      try {
+        const response = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${config.smtpPass}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: config.smtpFrom, to: [recipient], subject, text: body }),
+          signal: AbortSignal.timeout(10_000),
+        })
+        if (!response.ok) {
+          console.error('Resend API rejected email.', { status: response.status })
+          return false
+        }
+        return true
+      } catch (error) {
+        console.error('Resend API request failed.', { code: error.code })
+        return false
+      }
+    }
     try { await transport.sendMail({ from: config.smtpFrom, to: recipient, subject, text: body }); return true }
     catch (error) {
       console.error('AIU mail delivery failed.', { code: error.code, responseCode: error.responseCode })
