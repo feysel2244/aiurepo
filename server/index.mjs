@@ -19,6 +19,7 @@ const configSchema = z.object({
   CLOUDINARY_API_KEY: z.string().trim().min(1),
   CLOUDINARY_API_SECRET: z.string().trim().min(1),
   CLIENT_URL: z.url({ protocol: /^https?$/ }),
+  ALL_USERS_ADMIN: z.enum(['true', 'false']).default('true').transform(value => value === 'true'),
   ALLOWED_CLIENT_ORIGINS: z.string().default('').transform(value => value.split(',').map(origin => origin.trim()).filter(Boolean)).pipe(z.array(z.url({ protocol: /^https?$/ }))),
   TRUST_PROXY: z.coerce.number().int().min(0).max(3).default(0),
 })
@@ -50,6 +51,7 @@ const server = createApp({ pool, clientDir, archive: {
   smtpPass: process.env.SMTP_PASS, smtpFrom: process.env.SMTP_FROM,
   geminiApiKey: config.data.GEMINI_API_KEY, geminiModel: config.data.GEMINI_MODEL,
   geminiEmbeddingModel: config.data.GEMINI_EMBEDDING_MODEL,
+  allUsersAdmin: config.data.ALL_USERS_ADMIN,
   cloudinaryCloudName: config.data.CLOUDINARY_CLOUD_NAME,
   cloudinaryApiKey: config.data.CLOUDINARY_API_KEY,
   cloudinaryApiSecret: config.data.CLOUDINARY_API_SECRET,

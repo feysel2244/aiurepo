@@ -76,6 +76,9 @@ export function authRoutes(router, pool, config) {
           JOIN tokens t ON t.user_id=u.id ${placementJoins}
           WHERE u.id=? AND t.token_digest=? AND t.purpose='session'
           AND t.used_at IS NULL AND t.expires_at>UTC_TIMESTAMP(6) AND u.verified_at IS NOT NULL AND u.disabled_at IS NULL`, [claims.sub, digest(claims.jti)])
+        if (req.user && config.allUsersAdmin) {
+          req.user = { ...req.user, account_role: req.user.role, role: 'admin' }
+        }
       }
     }
     next()
@@ -109,7 +112,7 @@ export function authRoutes(router, pool, config) {
   })
   router.patch('/auth/course', async (req, res) => {
     check(req.user, 401, 'Sign in with a verified university account.')
-    check(req.user.role === 'student', 403, 'Course preferences are available to students.')
+    check((req.user.account_role ?? req.user.role) === 'student', 403, 'Course preferences are available to students.')
     const { course } = courseField.parse(req.body)
     await atomic(pool, async db => {
       await currentCourse(db, course)
@@ -154,7 +157,7 @@ export function authRoutes(router, pool, config) {
       await rows(db, 'INSERT INTO sign_ins (user_id) VALUES (?)', [user.id])
     })
     res.cookie(cookieName, jwt.sign({}, config.secret, { jwtid: jti, subject: String(user.id), algorithm: 'HS256', issuer: 'aiu-archive', audience: 'archive-web', expiresIn: lifetime }), { ...cookie, maxAge: lifetime * 1000 })
-    res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role, faculty_id: user.faculty_id, faculty_name: user.faculty_name, course_id: user.course_id, course_name: user.course_name } })
+    res.json({ user: { id: user.id, name: user.name, email: user.email, role: config.allUsersAdmin ? 'admin' : user.role, faculty_id: user.faculty_id, faculty_name: user.faculty_name, course_id: user.course_id, course_name: user.course_name } })
   })
   router.post('/auth/logout', async (req, res) => {
     if (req.session && req.user) await rows(pool, 'UPDATE tokens SET used_at=UTC_TIMESTAMP(6) WHERE token_digest=? AND user_id=? AND purpose=\'session\'', [digest(req.session), req.user.id])
