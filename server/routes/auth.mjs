@@ -40,7 +40,7 @@ export function authRoutes(router, pool, config) {
     const token = opaque()
     const hours = purpose === 'verify' ? 24 : 1
     await rows(pool, 'INSERT INTO tokens (user_id,purpose,token_digest,expires_at) VALUES (?,?,?,DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? HOUR))', [user.id, purpose, digest(token), hours])
-    await mail(user.email, purpose === 'verify' ? 'Verify your repoaiu account' : 'Reset your repoaiu password', `${config.origin}/${purpose}?token=${token}`)
+    return mail(user.email, purpose === 'verify' ? 'Verify your repoaiu account' : 'Reset your repoaiu password', `${config.origin}/${purpose}?token=${token}`)
   }
   const authLimit = rateLimit({ windowMs: 15 * 60_000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many account attempts. Try again later.' } })
   router.use('/auth', (req, res, next) => req.method === 'POST' ? authLimit(req, res, next) : next())
@@ -80,9 +80,11 @@ export function authRoutes(router, pool, config) {
     await atomic(pool, async db => {
       const active = await one(db, 'SELECT id FROM faculties WHERE id=? AND archived_at IS NULL LOCK IN SHARE MODE', [faculty])
       check(active, 400, 'Choose an active faculty from the list.')
-      await rows(db, 'INSERT IGNORE INTO users (name,email,password_hash,faculty_id,verified_at) VALUES (?,?,?,?,UTC_TIMESTAMP(6))', [data.name, data.email, hash, faculty])
+      await rows(db, 'INSERT IGNORE INTO users (name,email,password_hash,faculty_id,verified_at) VALUES (?,?,?, ?,NULL)', [data.name, data.email, hash, faculty])
     })
-    res.status(201).json({ message: 'Account created. You can now sign in.' })
+    const user = await one(pool, 'SELECT id,email,verified_at FROM users WHERE email=? AND disabled_at IS NULL', [data.email])
+    if (user && !user.verified_at) await issue(user, 'verify')
+    res.status(201).json({ message: 'If the address is eligible, a verification link will arrive by email. You can request another from Resend verification.' })
   })
   router.patch('/auth/course', async (req, res) => {
     check(req.user, 401, 'Sign in with a verified university account.')
