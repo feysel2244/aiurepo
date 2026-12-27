@@ -1,7 +1,7 @@
 // Shareable faculty and course directory backed by the archive catalogue.
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useData, useSession } from '../archive-api'
-import { inputStyle, linkStyle, outlineLink, pageWidth, primaryLink } from '../components/archive-fields'
+import { inputStyle, linkStyle, outlineLink, pageWidth } from '../components/archive-fields'
 import { Button, Icon, Message } from '../components/ui'
 
 type Faculty = { id: string; name: string; code?: string; detail?: string }
@@ -20,7 +20,7 @@ export default function CollectionsPage() {
   const session = useSession()
   const location = useLocation()
   const isPreview = location.pathname === '/preview/collections'
-  const catalog = useData<Directory>(!isPreview && session.user ? '/catalog' : null)
+  const catalog = useData<Directory>(!isPreview ? '/public/catalog' : null)
   const directory = isPreview ? previewDirectory : catalog.data
   const [params, setParams] = useSearchParams()
   const mode: Group = params.get('group') === 'faculty' ? 'faculty' : 'course'
@@ -72,10 +72,6 @@ export default function CollectionsPage() {
     </section>
     <div className={`${pageWidth} pt-6 sm:pt-8`}>
       {!isPreview && !directory && !catalog.error && session.mode === 'loading' ? <p role="status">Loading collections…</p> :
-        !isPreview && !session.user ? <Message title={session.mode === 'offline' ? 'Archive unavailable' : 'Sign in to browse AIU collections'}>
-          {session.mode === 'offline' ? 'The standalone archive is not connected.' : 'The live collections are available to verified university members.'}
-          <div className="mt-3 flex flex-wrap gap-3">{session.mode !== 'offline' && <Link to="/signin" state={{ from: location.pathname + location.search }} className={primaryLink}>Sign in</Link>}<Link to="/preview/collections" className={outlineLink}>Browse preview collections</Link></div>
-        </Message> :
         catalog.error && !isPreview ? <Message tone="error" title="Could not load collections">{catalog.error} <Button variant="outline" onClick={catalog.reload}>Try again</Button></Message> :
         !directory ? <p role="status">Loading collections…</p> :
         <>

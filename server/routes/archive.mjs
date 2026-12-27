@@ -14,6 +14,15 @@ export function registerArchiveRoutes(app, pool, config) {
   const router = express.Router()
   const store = storeFiles(config)
   const ai = geminiAI(config)
+  router.get('/public/catalog', async (_req, res, next) => {
+    try {
+      const [faculties, courses] = await Promise.all([
+        pool.query('SELECT id,code,name FROM faculties WHERE archived_at IS NULL ORDER BY name'),
+        pool.query('SELECT c.id,c.faculty_id,c.code,c.name FROM courses c JOIN faculties f ON f.id=c.faculty_id WHERE c.archived_at IS NULL AND f.archived_at IS NULL ORDER BY c.name'),
+      ])
+      res.set('Cache-Control', 'public, max-age=300').json({ faculties: faculties[0], courses: courses[0] })
+    } catch (error) { next(error) }
+  })
   router.use((req, _res, next) => {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
       const origin = req.get('origin')
