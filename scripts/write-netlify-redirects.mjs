@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 
 const redirects = []
-const apiOrigin = process.env.ARCHIVE_API_ORIGIN?.trim().replace(/\/$/, '')
+const apiOrigin = (process.env.ARCHIVE_API_ORIGIN || 'https://api-production-243b0d0b.up.railway.app').trim().replace(/\/$/, '')
 
 if (apiOrigin) {
   const url = new URL(apiOrigin)
